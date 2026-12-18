@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir Django==5.2.20 pillow==13.0.0 requests==2.34.2 samsungtvws==2.6.0
+WORKDIR /app
+COPY framesurfer/ ./
+RUN mkdir /data && chown 10001:10001 /data
+USER 10001:10001
+ENV DJANGO_SETTINGS_MODULE=framesurfer.probe_settings PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENTRYPOINT ["timeout", "120", "python", "manage.py"]
+CMD ["probe_tv", "--help"]

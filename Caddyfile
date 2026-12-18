@@ -1,0 +1,14 @@
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+}
+
+https://{$FRAME_HOST}:8443 {
+    tls internal
+    header Content-Security-Policy "default-src 'self'; img-src 'self' https://images.unsplash.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    reverse_proxy web:8000 {
+        header_up X-Forwarded-Proto https
+        header_up X-Real-IP {remote_host}
+    }
+}

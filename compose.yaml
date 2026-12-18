@@ -1,0 +1,95 @@
+x-app: &app
+  image: ${FRAMESURFER_IMAGE:-framesurfer:local}
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  environment:
+    FRAME_HOST: ${FRAME_HOST:-localhost}
+    HTTPS_PORT: ${HTTPS_PORT:-8443}
+    TV_NETWORKS: ${TV_NETWORKS:-192.168.1.0/24}
+    PHOTO_MAX_BYTES: ${PHOTO_MAX_BYTES:-1073741824}
+    PHOTO_MAX_DAYS: ${PHOTO_MAX_DAYS:-30}
+    FRAME_TIME_ZONE: ${FRAME_TIME_ZONE:-America/New_York}
+    SECRET_KEY_FILE: /keys/django
+  networks: [backend]
+
+services:
+  init:
+    <<: *app
+    volumes: [data:/data, keys:/keys]
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        if [ ! -e /keys/django ]; then
+          test ! -e /data/db.sqlite3 || { echo "Restore the missing Django key"; exit 1; }
+          python -c "import secrets; open('/keys/django','x').write(secrets.token_urlsafe(64))"
+        fi
+        python manage.py check --deploy --fail-level WARNING
+        python manage.py migrate --noinput
+  web:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes: [data:/data, keys:/keys:ro]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client,os; c=http.client.HTTPConnection('127.0.0.1',8000,timeout=3); c.request('GET','/health/',headers={'Host':os.environ['FRAME_HOST'],'X-Forwarded-Proto':'https'}); assert c.getresponse().status==200"]
+      interval: 15s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+  worker:
+    init: true
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes: [data:/data, keys:/keys:ro]
+    networks: [outbound]
+    command: ["python", "manage.py", "run_worker"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; age=time.time()-os.stat('/data/worker.heartbeat').st_mtime; raise SystemExit(not 0 <= age < 180)"]
+      interval: 15s
+      start_period: 10s
+      timeout: 5s
+      retries: 2
+    restart: unless-stopped
+    stop_grace_period: 30s
+  proxy:
+    image: ${FRAMESURFER_PROXY_IMAGE:-framesurfer-proxy:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.proxy
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      FRAME_HOST: ${FRAME_HOST:-localhost}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+    networks: [backend, frontend]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+networks:
+  backend:
+    internal: true
+  frontend: {}
+  outbound: {}
+volumes:
+  keys: {}
+  data: {}
+  certs: {}
+  config: {}

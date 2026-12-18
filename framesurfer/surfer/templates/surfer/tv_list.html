@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if tvs %}
+<div class="heading"><h1>Frame TVs</h1><a class="btn" href="{% url 'add_tv' %}">＋ Add TV</a></div>
+{% else %}
+<section class="welcome">
+<canvas width="1200" height="1500" aria-hidden="true"></canvas>
+<div><h1>Add your first Frame TV</h1>
+<p>Connect a TV on your home network to send photos, explore museum collections and schedule artwork changes.</p>
+<a class="btn" href="{% url 'add_tv' %}">＋ Add TV</a></div>
+</section>
+{% endif %}
+{% if worker_alive %}<p class="online">Worker online</p>{% else %}
+<p role="alert" class="errorlist">Worker heartbeat missing. Check the worker container before sending photos.</p>
+{% endif %}
+<p>Put your TV in Art Mode before sending manually. Allow FrameSurfer on the TV if prompted.</p>
+<ul class="devices" aria-label="TV List">
+{% for tv in tvs %}
+<li>
+<div class="heading"><h2>{{ tv.name }}</h2><a href="{% url 'schedule' tv.pk %}">Rotation settings</a></div>
+<p>{{ tv.ip_address|default:"Address missing" }} · {% if tv.api_service.kind == "museum" %}{{ tv.collection_labels|join:", " }}{% else %}{{ tv.topics|default:"Random landscape" }}{% endif %}</p>
+<p>Last successful selection · {{ tv.last_success|date:"M j, Y H:i T"|default:"None yet" }}</p>
+{% with rotation=tv.rotation %}
+{% if rotation.enabled %}
+<p>Every {{ rotation.minutes }} minutes · Next due {{ rotation.next_run|date:"M j, Y H:i T" }}</p>
+<form method="post" action="{% url 'schedule' tv.pk %}">{% csrf_token %}
+<button name="action" value="pause">Pause rotation</button></form>
+{% else %}<p>Rotation off</p>{% endif %}
+{% if rotation.warning %}<p role="alert">{{ rotation.warning }}</p>{% endif %}
+{% if rotation.count != None %}<p>TV library at last check · {{ rotation.count }} of {{ rotation.limit }} photos</p>{% endif %}
+{% endwith %}
+{% with job=tv.job %}
+{% if job %}<p role="status">{{ job.stage|capfirst }} · {{ job.updated }} {{ job.content_id }} {{ job.error }}</p>{% endif %}
+{% if job.active %}
+<p>{% if job.retry_at %}Retry {{ job.retry_at|date:"M j, H:i:s T" }} · {% endif %}Updating automatically…</p>
+{% elif job.stage == "review" or job.stage == "unconfirmed" %}
+<form method="post" action="{% url 'resolve' job.pk %}">{% csrf_token %}
+{% if job.content_id %}<button name="action" value="resume">Resume selection</button>{% endif %}
+<button name="action" value="ack">I checked the TV library</button>
+</form>
+{% else %}
+{% if tv.valid %}
+<form method="post" action="{% url 'send' tv.pk %}">{% csrf_token %}<button>Send Photo Now</button></form>
+{% else %}<p>Review the service, LAN address, topics and matte before sending manually.</p>{% endif %}
+<a class="secondary btn" href="{% url 'edit_tv' tv.pk %}">Edit TV</a>
+{% endif %}
+{% endwith %}
+</li>
+{% endfor %}
+</ul>
+
+{% endblock %}

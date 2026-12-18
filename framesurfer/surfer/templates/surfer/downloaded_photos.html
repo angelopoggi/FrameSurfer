@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Photos · FrameSurfer{% endblock %}
+{% block content %}
+<h1>Photos</h1>
+<p>Import personal photos while displaying artwork or browsing the TV’s Art menu. Importing refreshes previews and the last known selection.</p>
+{% for tv in tvs %}
+<section class="library">
+<strong>{{ tv.name }}</strong>
+{% if tv.busy %}<a href="{% url 'tv_list' %}">View transfer</a>
+{% else %}<form method="post" action="{% url 'catalog_action' tv.pk %}">{% csrf_token %}
+<button name="action" value="import">Import from TV</button></form>{% endif %}
+{% if tv.review %}<a href="{% url 'tv_list' %}">Review pending upload</a>{% endif %}
+{% if tv.job %}<p role="status">{{ tv.job.action|capfirst }} · {{ tv.job.stage|capfirst }} {{ tv.job.error }}</p>{% endif %}
+</section>
+{% endfor %}
+<ul class="gallery">{% for photo in photos %}
+<li>
+{% if photo.image or photo.remote_id %}
+<img loading="lazy" src="{% url 'image' photo.pk %}" alt="{{ photo.name }}">
+{% endif %}
+<p><strong>{{ photo.tv }}</strong> · {% if photo.current %}Last selected{% elif photo.present %}On TV{% elif photo.remote_id %}Missing from TV{% elif photo.image %}Local download{% else %}History{% endif %}</p>
+{% if photo.source_id %}<a href="{{ photo.url }}" rel="noreferrer">{{ photo.name }}</a> · {{ photo.license }} · {{ photo.creator }}
+{% else %}{{ photo.name }}{% if photo.creator %} · {{ photo.creator }}{% endif %}{% endif %}
+<p>{{ photo.remote_date|default:photo.downloaded_at }}{% if photo.present %} · {{ photo.remote_id }}{% endif %}</p>
+{% if photo.present or photo.image %}
+<form method="post" action="{% url 'catalog_action' photo.tv_id %}">{% csrf_token %}
+<input type="hidden" name="photo" value="{{ photo.pk }}">
+<button name="action" value="select">{% if photo.present %}Set on TV{% else %}Upload and set{% endif %}</button>
+</form>
+{% endif %}
+{% if photo.present and photo.current %}
+<p class="errorlist" role="alert">Cannot delete currently set artwork. Select another photo first.</p>
+{% elif photo.present %}
+<details><summary>Delete…</summary>
+<form method="post" action="{% url 'catalog_action' photo.tv_id %}">{% csrf_token %}
+<input type="hidden" name="photo" value="{{ photo.pk }}">
+<label><input type="checkbox" name="confirm" value="yes" required> Permanently remove {{ photo.remote_id }} from {{ photo.tv }} and FrameSurfer</label>
+<button class="danger" name="action" value="delete">Delete from both</button>
+</form></details>
+{% elif photo.image and not photo.remote_id and not photo.current %}
+<details><summary>Delete…</summary>
+<form method="post" action="{% url 'catalog_action' photo.tv_id %}">{% csrf_token %}
+<input type="hidden" name="photo" value="{{ photo.pk }}">
+<label><input type="checkbox" name="confirm" value="yes" required> Permanently remove this download from FrameSurfer only. The TV will be unchanged.</label>
+<button class="danger" name="action" value="delete_local">Delete local download</button>
+</form></details>
+{% endif %}
+</li>
+{% empty %}<li>No photos yet. Import from a TV to start your catalog.</li>{% endfor %}</ul>
+{% endblock %}

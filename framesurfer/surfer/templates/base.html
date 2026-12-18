@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FrameSurfer{% endblock %}</title>
+    {% if pending %}<meta http-equiv="refresh" content="4">{% endif %}
+    <link rel="stylesheet" href="{% static 'surfer/app.css' %}">
+    <script defer src="{% static 'surfer/app.js' %}"></script>
+</head>
+<body class="{% block layout %}app{% endblock %}">
+{% if user.is_staff %}
+<header><nav>
+<a href="{% url 'tv_list' %}">{% include "brand.html" %}</a>
+{% with page=request.resolver_match.url_name %}
+<div class="tabs">
+<a href="{% url 'tv_list' %}" {% if page != 'downloaded_photos' and page != 'api_service_list' %}aria-current="page"{% endif %}>Frame TVs</a>
+<a href="{% url 'downloaded_photos' %}" {% if page == 'downloaded_photos' %}aria-current="page"{% endif %}>Photos</a>
+<a href="{% url 'api_service_list' %}" {% if page == 'api_service_list' %}aria-current="page"{% endif %}>Photo services</a>
+</div>
+{% endwith %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Sign out</button></form>
+</nav></header>
+{% endif %}
+<main>{% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
+</body>
+</html>

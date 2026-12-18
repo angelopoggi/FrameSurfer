@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Photo services</h1>
+<ul>{% for service in api_services %}
+<li>{{ service.name }} · {% if service.kind == "commons" or service.kind == "museum" %}Enabled, no API key required{% else %}Legacy service disabled. Edit your TV to choose an enabled service.{% endif %}</li>
+{% endfor %}</ul>
+<h2>Curated museums</h2>
+<p>Choose collections in Edit TV. Only the works listed here are eligible. Each painting fits the screen without cropping.</p>
+{% for label, works in collections %}
+<details><summary>{{ label }} · {{ works|length }} works</summary>
+<ul>{% for work in works %}<li><a href="{{ work.url }}">{{ work.title }}</a> · {{ work.artist }}</li>{% endfor %}</ul>
+</details>
+{% endfor %}
+{% endblock %}

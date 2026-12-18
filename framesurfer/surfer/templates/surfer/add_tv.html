@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if editing %}Edit TV{% else %}Add TV{% endif %}</h1>
+<p><a href="{% url 'api_service_list' %}">Browse museum collections</a></p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save TV</button> <a href="{% url 'tv_list' %}">Cancel</a></form>
+{% endblock %}
