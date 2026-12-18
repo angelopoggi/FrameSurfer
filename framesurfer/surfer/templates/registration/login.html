@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign in · FrameSurfer{% endblock %}
+{% block layout %}login{% endblock %}
+{% block content %}
+<aside class="scene">
+    <canvas width="1200" height="1500" aria-hidden="true"></canvas>
+    {% include "brand.html" %}
+    <div class="caption" hidden>
+        <em aria-live="polite">Still Waters</em>
+        <button type="button" aria-label="Previous artwork" data-step="-1">‹</button>
+        <button type="button" aria-label="Next artwork" data-step="1">›</button>
+    </div>
+</aside>
+<section class="signin">
+<form method="post">
+    {% csrf_token %}
+    <h1>Welcome back</h1>
+    <p>Sign in to manage your Frame TVs.</p>
+    {{ form.non_field_errors }}
+    {{ form.username.errors }}
+    {{ form.username.label_tag }}
+    <div class="field">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        {{ form.username }}
+    </div>
+    {{ form.password.errors }}
+    {{ form.password.label_tag }}
+    <div class="field">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 1 1 10 0v3"/></svg>
+        {{ form.password }}
+        <button hidden type="button" aria-label="Show password" id="reveal"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <button type="submit">Sign in <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    <small>Administrator sign in</small>
+</form>
+</section>
+{% endblock %}

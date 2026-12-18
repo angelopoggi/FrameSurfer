@@ -196,3 +196,8 @@ src/.env
 
 #Photos directory
 /framesurfer/photos/
+
+/.probe-env/
+/.env
+/secrets/
+/framesurfer-ca.crt

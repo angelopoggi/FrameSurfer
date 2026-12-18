@@ -1,0 +1,108 @@
+:root {
+    --ink:#152f34;
+    --muted:#57686d;
+    --accent:#12645e;
+    --line:#dce3e1;
+    font:100%/1.55 system-ui,sans-serif;
+    color:var(--ink);
+    background:#f6f7f4;
+}
+* { box-sizing:border-box }
+body,ul,h1,h2 { margin:0 }
+[hidden] { display:none!important }
+h1,h2,.caption em { font:normal clamp(2.2rem,4vw,3.5rem)/1.13 Georgia,serif; letter-spacing:-.04em }
+h2 { font-size:2rem }
+p { color:var(--muted); max-width:74ch }
+a,summary { color:var(--accent); text-underline-offset:4px }
+a:hover { text-decoration-thickness:2px }
+button,.btn,input,select,textarea { font:inherit; border-radius:10px; padding:.72rem 1rem }
+button,.btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:.7rem;
+    background:var(--accent); color:white; cursor:pointer; text-decoration:none;
+    border:none; font-size:.94rem; font-weight:600; min-height:44px;
+}
+button:hover,.btn:hover { background:#094c48 }
+.secondary { background:white; color:var(--ink); border:1px solid var(--line) }
+.secondary:hover { background:#edf5f2 }
+input,select,textarea { display:block; width:100%; margin:.45rem 0; border:1px solid #b9c7c6; background:white; color:var(--ink) }
+input[type=checkbox] { display:inline; width:1.1rem; height:1.1rem; vertical-align:middle; accent-color:var(--accent) }
+:focus-visible { outline:3px solid #359d97; outline-offset:3px }
+label,legend { font-size:.925rem; font-weight:600; color:var(--ink) }
+ul { list-style:none; padding:0 }
+.brand { display:inline-flex; align-items:center; gap:.65rem; font-size:1.5rem; font-weight:650; letter-spacing:-.05em }
+.brand svg { width:1.55em }
+.login main { display:grid; grid-template-columns:54% 46%; min-height:100vh; min-height:100svh; background:#fdfcf8 }
+.login header { display:none }
+.login main>[role=alert] { grid-column:1/-1 }
+.scene {
+    position:relative; padding:clamp(2rem,4vw,4rem); display:flex; flex-direction:column;
+    justify-content:space-between; isolation:isolate; background:#245356; color:white;
+}
+canvas { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; z-index:-2 }
+.scene:before { content:""; position:absolute; inset:0; background:linear-gradient(#082b3959,transparent 26%,transparent 70%,#041e29bb); z-index:-1 }
+.scene .brand { font-size:1.75rem }
+.caption { display:flex; align-items:center; gap:.75rem }
+.caption em { margin-right:auto; font-size:1.65rem; font-style:italic }
+.caption button { border-radius:50%; background:transparent; border:1px solid #ffffff99; width:46px; height:46px; font:2rem/1 Georgia; padding:0 0 5px }
+.caption button:hover { background:#ffffff35 }
+.signin { display:grid; place-items:center; padding:3rem 8% }
+.signin form { width:min(100%,25rem) }
+.signin p { margin:.75rem 0 2.4rem; font-size:1.05rem }
+.field { position:relative; margin:.48rem 0 1.4rem }
+.signin svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.field>svg,#reveal { position:absolute; top:50%; transform:translateY(-50%); color:#728084 }
+.field>svg { left:16px; pointer-events:none }
+#reveal { background:transparent; right:2px; padding:.8rem }
+#reveal:hover { color:var(--accent) }
+.field input { padding:0 3rem; height:54px; margin:0 }
+.field input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px #12645e18 }
+.signin [type=submit] { margin-top:.6rem; width:100%; height:54px; font-size:1rem }
+.signin small { display:block; text-align:center; margin-top:1.5rem; color:var(--muted) }
+header { background:white; border-bottom:1px solid var(--line) }
+nav,.app main { margin:auto; width:min(92%,72rem) }
+nav,.tabs,.heading,.library { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; justify-content:space-between }
+nav { padding:1.15rem 0 }
+nav a { display:flex; color:var(--ink); text-decoration:none; font-weight:550 }
+.tabs a { padding:.55rem .9rem; border-radius:8px }
+.tabs a:hover,[aria-current],.online,[role=status] { color:var(--accent); background:#e4f2ed }
+.app main { padding:clamp(2rem,5vw,4rem) 0; overflow-wrap:anywhere }
+.app main:has(>form) { max-width:42rem }
+.app main>form,.app main>ul>li,.library,main>details,.welcome {
+    padding:clamp(1.1rem,3vw,2rem); border:1px solid var(--line); background:white;
+    border-radius:18px; box-shadow:0 4px 14px #16363905; margin:1rem 0;
+}
+.welcome { position:relative; isolation:isolate; overflow:hidden; padding:6%; margin-top:0 }
+.welcome div { width:48% }
+.welcome canvas { width:46%; left:auto; background:#245356; object-position:center 44% }
+.welcome p { margin:1.35rem 0 2rem }
+.online,[role=status],[role=alert],.errorlist { padding:.7rem 1rem; border-radius:10px }
+.online { display:inline-block; margin-bottom:0; font-weight:600 }
+.online:before { content:"●"; color:#279570; margin-right:.5rem }
+[role=alert],.errorlist { color:#912d20; background:#fff0e9 }
+.app main>form>p:first-of-type { margin-top:0 }
+.helptext { font-size:.88rem }
+.app button+a,.devices .btn { margin-left:.6rem }
+.devices,.gallery { display:grid; gap:1.25rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,27rem),1fr)); margin-top:2rem }
+.devices form { display:inline-block; margin:.35rem 0 }
+.app main .devices li,.app main .gallery li { margin:0 }
+.gallery { grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr)) }
+.gallery img { width:100%; aspect-ratio:16/9; object-fit:contain; background:#eff2ef; border-radius:9px }
+.library p { flex-basis:100%; margin:0 }
+summary { cursor:pointer; font-weight:600 }
+main>details li { margin-top:.7rem }
+.gallery summary { margin-top:1rem; color:#942f27 }
+.danger { background:#942f27; margin-top:1rem }
+@media(max-width:800px) {
+    .login main { display:flex; flex-direction:column }
+    .scene { min-height:30svh; padding:1.5rem }
+    .scene canvas { object-position:50% 43% }
+    .scene .brand { font-size:1.3rem }
+    .caption em { font-size:1.25rem }
+    .signin { padding:2.2rem 6%; flex:1 }
+    .signin p { margin-bottom:1.5rem }
+    .tabs { order:3; width:100%; gap:0; justify-content:center }
+    .tabs a { font-size:.88rem; padding:.5rem }
+    .welcome { padding-top:13rem }
+    .welcome canvas { width:100%; height:11rem }
+    .welcome div { width:100% }
+}
