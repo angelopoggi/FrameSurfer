@@ -1,0 +1,8 @@
+**
+!pyproject.toml
+!poetry.lock
+!framesurfer/
+!framesurfer/**/*.py
+!framesurfer/surfer/templates/**/*.html
+!framesurfer/surfer/static/**/*.css
+!framesurfer/surfer/static/**/*.js

@@ -1,0 +1,15 @@
+# Build on the host architecture and cross-compile a static Caddy binary.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS builder
+WORKDIR /build
+ENV GOTOOLCHAIN=go1.27.5 CGO_ENABLED=0
+RUN go mod init framesurfer.local/proxy && \
+    go get github.com/caddyserver/caddy/v2/cmd/caddy@v2.11.9 \
+           golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2
+ARG TARGETARCH
+RUN GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /caddy github.com/caddyserver/caddy/v2/cmd/caddy
+
+FROM scratch
+COPY --from=builder /caddy /usr/bin/caddy
+ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data HOME=/tmp
+ENTRYPOINT ["/usr/bin/caddy"]
+CMD ["run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
