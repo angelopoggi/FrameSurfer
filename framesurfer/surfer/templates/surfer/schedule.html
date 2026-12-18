@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rotation for {{ tv.name }}</h1>
+<p>The first change is due one interval after saving. Rotation runs in Art Mode or reachable standby. Normal viewing and unknown states defer the change. FrameSurfer never sends a wake command.</p>
+<form method="post">
+{% csrf_token %}
+{{ form.as_p }}
+<p>The limit counts personal library items, including your own photos. It also applies to manual sends.
+With cleanup enabled, one older confirmed upload may be permanently removed to make room.
+Current artwork and uploads without matching device and date records are excluded.</p>
+<button>Save rotation</button> <a href="{% url 'tv_list' %}">Cancel</a>
+</form>
+{% endblock %}

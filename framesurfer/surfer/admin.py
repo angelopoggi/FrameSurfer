@@ -1,10 +1,10 @@
 from django.contrib import admin
-from .models import FrameTV, UnsplashModel, PhotoModel
+from .models import FrameTV, Provider, PhotoModel
 
 # Register your models here.
-@admin.register(UnsplashModel)
-class UnsplashAdmin(admin.ModelAdmin):
-    list_display = ("name", "url", "oauth_token")
+@admin.register(Provider)
+class ProviderAdmin(admin.ModelAdmin):
+    list_display = ("name", "url")
 
 @admin.register(FrameTV)
 class FrameTVAdmin(admin.ModelAdmin):
